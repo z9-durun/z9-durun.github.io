@@ -1,146 +1,116 @@
-<!-- JSON-LD Structured Data for SEO & GEO -->
+{% comment %}
+  검색엔진과 AI가 읽는 구조화 데이터. 한 페이지에 하나만 내보낸다.
+  글자는 모두 jsonify 로 넣는다(escape 는 따옴표를 &#39; 로 바꿔 버린다).
+{% endcomment %}
+{% assign home_url = '/' | absolute_url %}
+{% assign about_url = '/about/' | absolute_url %}
+{% capture person_id %}{{ about_url }}#person{% endcapture %}
+{% capture website_id %}{{ home_url }}#website{% endcapture %}
+{% assign page_url = page.url | absolute_url %}
 
-{% comment %} ── BlogPosting (posts) ── {% endcomment %}
 {% if page.layout == 'post' %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "TechArticle",
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "{{ page.url | absolute_url }}"
-  },
-  "headline": "{{ page.title | escape }}",
-  "description": "{{ page.description | default: page.excerpt | strip_html | truncate: 160 | escape }}",
-  "image": "{{ page.image.path | default: page.image | default: site.social_preview_image | absolute_url }}",
-  "inLanguage": "{{ site.lang | default: 'ko-KR' }}",
-  "wordCount": {{ page.content | number_of_words }},
-  {% if page.categories.size > 0 %}"articleSection": "{{ page.categories | join: ', ' }}",{% endif %}
-  "author": {
-    "@type": "Person",
-    "name": "{{ site.social.name }}",
-    "url": "{{ site.social.links[0] }}",
-    "jobTitle": "Frontend Developer",
-    "knowsAbout": ["React", "React Native", "TypeScript", "Frontend Development"],
-    "sameAs": [
-      {% for link in site.social.links %}"{{ link }}"{% unless forloop.last %},{% endunless %}{% endfor %}
-    ]
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "{{ site.title }}",
-    "logo": {
-      "@type": "ImageObject",
-      "url": "{{ site.avatar | absolute_url }}"
-    }
-  },
-  "datePublished": "{{ page.date | date_to_xmlschema }}",
-  "dateModified": "{{ page.last_modified_at | default: page.date | date_to_xmlschema }}",
-  "keywords": "{{ page.tags | join: ', ' }}"
-}
-</script>
+  {% assign article_type = 'TechArticle' %}
+  {% if page.categories contains 'Projects' %}
+    {% assign article_type = 'BlogPosting' %}
+  {% endif %}
 {% endif %}
 
-{% comment %} ── FAQPage (posts with faq front matter) ── {% endcomment %}
-{% if page.faq and page.faq.size > 0 %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {% for item in page.faq %}
+  "@graph": [
     {
-      "@type": "Question",
-      "name": "{{ item.question | escape }}",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "{{ item.answer | escape }}"
-      }
-    }{% unless forloop.last %},{% endunless %}
-    {% endfor %}
-  ]
-}
-</script>
-{% endif %}
-
-{% comment %} ── HowTo (posts with howto front matter) ── {% endcomment %}
-{% if page.howto %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "{{ page.howto.name | default: page.title | escape }}",
-  "description": "{{ page.description | escape }}",
-  "totalTime": "{{ page.howto.time | default: 'PT30M' }}",
-  "step": [
-    {% for step in page.howto.steps %}
-    {
-      "@type": "HowToStep",
-      "position": {{ forloop.index }},
-      "name": "{{ step.name | escape }}",
-      "text": "{{ step.text | escape }}"
-    }{% unless forloop.last %},{% endunless %}
-    {% endfor %}
-  ]
-}
-</script>
-{% endif %}
-
-{% comment %} ── WebSite + SearchAction (home) ── {% endcomment %}
-{% if page.layout == 'home' or page.url == '/' %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "{{ site.title }}",
-  "description": "{{ site.description | escape }}",
-  "url": "{{ site.url }}",
-  "inLanguage": "{{ site.lang | default: 'ko-KR' }}",
-  "author": {
-    "@type": "Person",
-    "name": "{{ site.social.name }}",
-    "url": "{{ site.social.links[0] }}",
-    "sameAs": [
-      {% for link in site.social.links %}"{{ link }}"{% unless forloop.last %},{% endunless %}{% endfor %}
-    ]
-  },
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": {
-      "@type": "EntryPoint",
-      "urlTemplate": "{{ site.url }}/search/?q={search_term_string}"
+      "@type": "Person",
+      "@id": {{ person_id | jsonify }},
+      "name": {{ site.social.name | jsonify }},
+      "url": {{ about_url | jsonify }},
+      "jobTitle": "Frontend Developer",
+      "knowsAbout": ["React", "React Native", "TypeScript", "Frontend Development"],
+      "sameAs": {{ site.social.links | jsonify }}
     },
-    "query-input": "required name=search_term_string"
-  }
-}
-</script>
-{% endif %}
-
-{% comment %} ── BreadcrumbList (all pages) ── {% endcomment %}
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
     {
-      "@type": "ListItem",
-      "position": 1,
-      "name": "Home",
-      "item": "{{ site.url }}"
+      "@type": "WebSite",
+      "@id": {{ website_id | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "alternateName": {{ site.tagline | jsonify }},
+      "description": {{ site.description | strip | jsonify }},
+      "url": {{ home_url | jsonify }},
+      "inLanguage": {{ site.lang | default: 'ko-KR' | jsonify }},
+      "publisher": { "@id": {{ person_id | jsonify }} }
     }
-    {% if page.categories.size > 0 %},
+    {% if page.layout == 'post' %},
     {
-      "@type": "ListItem",
-      "position": 2,
-      "name": "{{ page.categories[0] }}",
-      "item": "{{ site.url }}/categories/{{ page.categories[0] | slugify }}/"
+      "@type": {{ article_type | jsonify }},
+      "@id": {{ page_url | append: '#article' | jsonify }},
+      "mainEntityOfPage": {{ page_url | jsonify }},
+      "url": {{ page_url | jsonify }},
+      "headline": {{ page.title | jsonify }},
+      "description": {{ page.description | default: page.excerpt | strip_html | strip | truncate: 160 | jsonify }},
+      "image": {{ share_image | strip | jsonify }},
+      "inLanguage": {{ site.lang | default: 'ko-KR' | jsonify }},
+      "wordCount": {{ page.content | strip_html | number_of_words }},
+      "articleSection": {{ page.categories | jsonify }},
+      "keywords": {{ page.tags | jsonify }},
+      "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+      "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }},
+      "isPartOf": { "@id": {{ website_id | jsonify }} },
+      "author": { "@id": {{ person_id | jsonify }} },
+      "publisher": { "@id": {{ person_id | jsonify }} }
     }
     {% endif %}
-    {% if page.title %},
+    {% if page.url == '/about/' %},
     {
-      "@type": "ListItem",
-      "position": {% if page.categories.size > 0 %}3{% else %}2{% endif %},
-      "name": "{{ page.title | escape }}"
+      "@type": "ProfilePage",
+      "url": {{ page_url | jsonify }},
+      "inLanguage": {{ site.lang | default: 'ko-KR' | jsonify }},
+      "mainEntity": { "@id": {{ person_id | jsonify }} }
+    }
+    {% endif %}
+    {% if page.faq.size > 0 %},
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for item in page.faq %}
+        {
+          "@type": "Question",
+          "name": {{ item.question | jsonify }},
+          "acceptedAnswer": { "@type": "Answer", "text": {{ item.answer | jsonify }} }
+        }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }
+    {% endif %}
+    {% if page.howto %},
+    {
+      "@type": "HowTo",
+      "name": {{ page.howto.name | default: page.title | jsonify }},
+      "description": {{ page.description | jsonify }},
+      "totalTime": {{ page.howto.time | default: 'PT30M' | jsonify }},
+      "step": [
+        {% for step in page.howto.steps %}
+        {
+          "@type": "HowToStep",
+          "position": {{ forloop.index }},
+          "name": {{ step.name | jsonify }},
+          "text": {{ step.text | jsonify }}
+        }{% unless forloop.last %},{% endunless %}
+        {% endfor %}
+      ]
+    }
+    {% endif %}
+    {% if page.title and page.layout != 'home' %},
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": {{ site.title | jsonify }}, "item": {{ home_url | jsonify }} }
+        {% if page.categories.size > 0 %},
+        {% capture category_path %}/categories/{{ page.categories | last | slugify }}/{% endcapture %}
+        { "@type": "ListItem", "position": 2, "name": {{ page.categories | last | jsonify }}, "item": {{ category_path | absolute_url | jsonify }} },
+        { "@type": "ListItem", "position": 3, "name": {{ page.title | jsonify }} }
+        {% else %},
+        { "@type": "ListItem", "position": 2, "name": {{ page.title | jsonify }} }
+        {% endif %}
+      ]
     }
     {% endif %}
   ]

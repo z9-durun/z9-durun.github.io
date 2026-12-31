@@ -92,7 +92,7 @@ jobs:
       - name: Submit URLs to IndexNow
         run: |
           # Fetch sitemap and extract URLs
-          URLS=$(curl -s "https://z9-durun.github.io/sitemap.xml" | grep -oP '(?<=<loc>)[^<]+' | head -20)
+          URLS=$(curl -s "https://z9-durun.github.io/sitemap.xml" | grep -oP '(?<=<loc>)[^<]+')
 
           # Convert to JSON array
           URL_JSON=$(echo "$URLS" | jq -R -s -c 'split("\n") | map(select(length > 0))')

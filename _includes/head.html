@@ -13,48 +13,64 @@
     {% seo title=false %}
   {%- endcapture -%}
 
-  <!-- Setup Open Graph image -->
+  <!-- 구조화 데이터는 seo-jsonld.html 하나로만 내보낸다 -->
+  {% assign seo_tags = seo_tags | split: '<script type="application/ld+json">' | first %}
+
+  <!-- 공유 그림: 글마다 만든 1200x630 그림(assets/img/og/글주소.png) > 글의 image > 사이트 기본 그림 -->
+  {% assign share_image_path = page.image.path | default: page.image %}
+  {% capture og_card_path %}/assets/img/og/{{ page.slug }}.png{% endcapture %}
+  {% assign og_card = site.static_files | where: 'path', og_card_path | first %}
+
+  {% if og_card and page.layout == 'post' %}
+    {% assign share_image_path = og_card_path %}
+  {% elsif share_image_path == nil or share_image_path == empty %}
+    {% assign share_image_path = site.social_preview_image %}
+  {% endif %}
+
+  {%- capture share_image -%}
+    {% include media-url.html src=share_image_path subpath=page.media_subpath absolute=true %}
+  {%- endcapture -%}
 
   {% if page.image %}
-    {% assign src = page.image.path | default: page.image %}
-
-    {% unless src contains '://' %}
-      {%- capture img_url -%}
-        {% include media-url.html src=src subpath=page.media_subpath absolute=true %}
-      {%- endcapture -%}
-
-      {%- capture old_url -%}{{ src | absolute_url }}{%- endcapture -%}
-      {%- capture new_url -%}{{ img_url }}{%- endcapture -%}
-
-      {% assign seo_tags = seo_tags | replace: old_url, new_url %}
-    {% endunless %}
-
-  {% elsif site.social_preview_image %}
-    {%- capture img_url -%}
-      {% include media-url.html src=site.social_preview_image absolute=true %}
-    {%- endcapture -%}
-
-    {%- capture og_image -%}
-      <meta property="og:image" content="{{ img_url }}" />
-    {%- endcapture -%}
-
-    {%- capture twitter_image -%}
+    {%- capture old_url -%}{{ page.image.path | default: page.image | absolute_url }}{%- endcapture -%}
+    {% assign seo_tags = seo_tags | replace: old_url, share_image %}
+  {% else %}
+    {%- capture image_tags -%}
+      <meta property="og:image" content="{{ share_image }}" />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta property="twitter:image" content="{{ img_url }}" />
+      <meta name="twitter:image" content="{{ share_image }}" />
     {%- endcapture -%}
-
-    {% assign old_meta_clip = '<meta name="twitter:card" content="summary" />' %}
-    {% assign new_meta_clip = og_image | append: twitter_image %}
-    {% assign seo_tags = seo_tags | replace: old_meta_clip, new_meta_clip %}
+    {% assign seo_tags = seo_tags | replace: '<meta name="twitter:card" content="summary" />', image_tags %}
   {% endif %}
 
   {{ seo_tags }}
 
+  {% if share_image_path contains '/assets/img/og/' %}
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+  {% endif %}
+  <meta property="og:image:alt" content="{{ page.title | default: site.title | escape_once }}">
+
+  {% if page.layout == 'post' %}
+    <meta property="article:author" content="{{ '/about/' | absolute_url }}">
+    <meta property="article:section" content="{{ page.categories | last | escape_once }}">
+    {% for tag in page.tags %}
+      <meta property="article:tag" content="{{ tag | escape_once }}">
+    {% endfor %}
+  {% endif %}
+
+  {% if site.webmaster_verifications.naver %}
+    <meta name="naver-site-verification" content="{{ site.webmaster_verifications.naver }}">
+  {% endif %}
+
+  <link rel="alternate" type="application/atom+xml" title="{{ site.title }}" href="{{ '/feed.xml' | absolute_url }}">
+
   <title>
-    {%- unless page.layout == 'home' -%}
-      {{ page.title | append: ' | ' }}
-    {%- endunless -%}
-    {{ site.title }}
+    {%- if page.layout == 'home' -%}
+      {{ site.title }} | {{ site.tagline }}
+    {%- else -%}
+      {{ page.title }} | {{ site.title }}
+    {%- endif -%}
   </title>
 
   {% include_cached favicons.html %}

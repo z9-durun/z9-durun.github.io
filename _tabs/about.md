@@ -20,4 +20,5 @@ React, React Native, TypeScript를 주로 사용하며, 실무에서 마주치�
 ### Contact
 
 - GitHub: [z9-durun](https://github.com/z9-durun)
+- Threads: [@runs.on.mycom](https://www.threads.com/@runs.on.mycom)
 - Email: z9.durun@gmail.com
