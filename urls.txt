@@ -1,0 +1,7 @@
+---
+permalink: /urls.txt
+---
+{{ '/' | absolute_url }}
+{{ '/about/' | absolute_url }}
+{% for post in site.posts %}{{ post.url | absolute_url }}
+{% endfor %}

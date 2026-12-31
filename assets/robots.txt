@@ -6,3 +6,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://z9-durun.github.io/sitemap.xml
+Sitemap: https://z9-durun.github.io/urls.txt
