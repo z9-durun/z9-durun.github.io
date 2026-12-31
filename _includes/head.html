@@ -16,15 +16,10 @@
   <!-- 구조화 데이터는 seo-jsonld.html 하나로만 내보낸다 -->
   {% assign seo_tags = seo_tags | split: '<script type="application/ld+json">' | first %}
 
-  <!-- 공유 그림: 글마다 만든 1200x630 그림(assets/img/og/글주소.png) > 글의 image > 사이트 기본 그림 -->
-  {% assign share_image_path = page.image.path | default: page.image %}
-  {% capture og_card_path %}/assets/img/og/{{ page.slug }}.png{% endcapture %}
-  {% assign og_card = site.static_files | where: 'path', og_card_path | first %}
-
-  {% if og_card and page.layout == 'post' %}
-    {% assign share_image_path = og_card_path %}
-  {% elsif share_image_path == nil or share_image_path == empty %}
-    {% assign share_image_path = site.social_preview_image %}
+  <!-- 공유 그림: 기본은 프로필 그림 하나, _config.yml의 own_share_image에 적은 글만 글의 image를 쓴다 -->
+  {% assign share_image_path = site.social_preview_image %}
+  {% if page.image and site.own_share_image contains page.slug %}
+    {% assign share_image_path = page.image.path | default: page.image %}
   {% endif %}
 
   {%- capture share_image -%}

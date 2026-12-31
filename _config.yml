@@ -94,7 +94,10 @@ avatar: /assets/img/avatar.jpeg
 
 # The URL of the site-wide social preview image used in SEO `og:image` meta tag.
 # It can be overridden by a customized `page.image` in front matter.
-social_preview_image: /assets/img/og/default.png
+social_preview_image: /assets/img/og/profile.png
+
+# 프로필 그림 대신 글의 image를 공유 그림으로 쓸 글 (가로로 넓은 그림이 있는 글만)
+own_share_image: [chwihyang-playlist, angry-designer, lunch-gacha]
 
 # boolean type, the global switch for TOC in posts.
 toc: true
