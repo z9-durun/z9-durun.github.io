@@ -16,7 +16,7 @@ Gem::Specification.new do |spec|
   spec.metadata = {
     "bug_tracker_uri" => "https://github.com/z9-durun/z9-durun.github.io/issues",
     "documentation_uri" => "https://github.com/z9-durun/z9-durun.github.io/#readme",
-    "homepage_uri" => "https://z9-durun.github.io",
+    "homepage_uri" => "https://durun.dev",
     "source_code_uri" => "https://github.com/z9-durun/z9-durun.github.io",
     "wiki_uri" => "https://github.com/z9-durun/z9-durun.github.io/wiki",
     "plugin_type" => "theme"
