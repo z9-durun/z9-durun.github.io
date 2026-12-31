@@ -43,7 +43,7 @@ webmaster_verifications:
   yandex: # fill in your Yandex verification code
   baidu: # fill in your Baidu verification code
   facebook: # fill in your Facebook verification code
-  naver: # 네이버 서치어드바이저 HTML 태그의 content 값 (_includes/head.html 에서 출력)
+  naver: 49f6d1520c233fb3f07ad92326872f9b12eb8b48
 
 # ↑ --------------------------
 # The end of `jekyll-seo-tag` settings
