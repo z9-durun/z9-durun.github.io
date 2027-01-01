@@ -1,16 +1,19 @@
 # 첫 화면 앱 카드의 그림. 카드는 Side Project 글에서 저절로 생기고, 여기 없는 앱은 글의 대표 그림으로 나온다.
 # 이름: 글 파일 이름에서 날짜를 뺀 것
 #   color: 카드 바탕색. 적으면 assets/img/apps/<이름>.png 와 <이름>-on.png(마우스를 올렸을 때)를 쓴다 (288x272)
+#   link: 카드를 누르면 열 주소. 없으면 글의 첫 바깥 링크로 간다
 #   hide: true 면 카드를 만들지 않는다 (앱이 아닌 글)
 
 lunch-gacha:
   color: "#f4e8d2"
+  link: https://tossminiapp.com/s/F6RaHC2k
 angry-designer:
   color: "#ff6b57"
 gift-match:
   color: "#2b50ff"
 bungeoppang-bag:
   color: "#dae7eb"
+  link: https://tossminiapp.com/s/ZXl6Zjut
 drunk-translator:
   color: "#f9503a"
 chwihyang-playlist:

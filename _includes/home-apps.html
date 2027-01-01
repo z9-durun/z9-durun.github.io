@@ -1,6 +1,6 @@
 <!--
   만든 앱 카드. Side Project 글마다 한 장씩, 본문 첫 바깥 링크가 앱의 이름과 주소다.
-  그림과 바탕색은 _data/apps.yml
+  그림과 바탕색, 다른 주소로 보낼 앱은 _data/apps.yml
 -->
 <nav id="home-apps" aria-label="만든 앱">
   {% for post in site.posts %}
@@ -12,7 +12,8 @@
     {% assign link = post.content | split: '<a href="https://' %}
     {% if link.size < 2 %}{% continue %}{% endif %}
 
-    {% assign host = link[1] | split: '"' | first %}
+    {% assign app_url = link[1] | split: '"' | first | prepend: 'https://' %}
+    {% if app.link %}{% assign app_url = app.link %}{% endif %}
     {% assign name = link[1] | split: '</a>' | first | split: '>' | last %}
 
     {% if app.color %}
@@ -23,7 +24,7 @@
       {% capture style %}--cover:url({{ cover }}){% endcapture %}
     {% endif %}
 
-    <a class="home-app" href="https://{{ host }}" target="_blank" rel="noopener" style="{{ style }}">
+    <a class="home-app" href="{{ app_url }}" target="_blank" rel="noopener" style="{{ style }}">
       <span class="home-app-art"></span>
       <span class="home-app-name">{{ name }}</span>
     </a>
