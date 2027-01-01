@@ -60,7 +60,7 @@ $pop: $art-height - $floor + $hop;
   background: var(--cover, none) center / cover var(--color, transparent);
 
   @include bp.xxl {
-    width: 56px;
+    width: 64px;
     border-radius: v.$radius-lg 0 0 v.$radius-lg;
   }
 
